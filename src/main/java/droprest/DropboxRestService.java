@@ -15,6 +15,7 @@ import com.dropbox.core.TokenAccessType;
 import com.dropbox.core.oauth.DbxCredential;
 import com.dropbox.core.v2.DbxClientV2;
 import com.dropbox.core.v2.files.DbxUserFilesRequests;
+import com.dropbox.core.v2.users.FullAccount;
 
 public class DropboxRestService {
 	
@@ -66,18 +67,14 @@ public class DropboxRestService {
 	    credential.refresh(requestConfig);
 		            
 		
-		client = new DbxClientV2(requestConfig, credential);
-		
-		try {
-            // Test the connection
-            System.out.println("Connected to Dropbox as: " + 
-                client.users().getCurrentAccount().getName().getDisplayName());
-            
-            // Your app logic here
-            
-        } catch (Exception e) {
-            System.err.println("Error: " + e.getMessage());
-        }
+		connect(new DbxClientV2(requestConfig, credential));
+	}
+
+	void connect(DbxClientV2 authenticatedClient) throws DbxException {
+		FullAccount account = authenticatedClient.users().getCurrentAccount();
+		System.out.println("Connected to Dropbox as: " + account.getName().getDisplayName()
+				+ " (account ID: " + account.getAccountId() + ")");
+		client = authenticatedClient;
 	}
 	
 
